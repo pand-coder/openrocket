@@ -11,6 +11,7 @@ import org.xml.sax.SAXException;
 import org.xml.sax.XMLReader;
 import org.xml.sax.helpers.XMLReaderFactory;
 
+import javax.xml.XMLConstants;
 import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.parsers.SAXParser;
 import javax.xml.parsers.SAXParserFactory;
@@ -69,6 +70,15 @@ public class SimpleSAX {
 		private XMLReaderCache(int maxSize) {
 			parserFactory = SAXParserFactory.newInstance();
 			parserFactory.setNamespaceAware(true);
+			try {
+				parserFactory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+				parserFactory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+				parserFactory.setFeature("http://xml.org/sax/features/external-general-entities", false);
+				parserFactory.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
+				parserFactory.setXIncludeAware(false);
+			} catch (ParserConfigurationException | SAXException e) {
+				throw new IllegalStateException("Unable to configure secure XML parser", e);
+			}
 			queue = new LinkedBlockingQueue<>(maxSize);
 		}
 
